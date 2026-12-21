@@ -1,3 +1,4 @@
+import os
 import sqlite3
 from flask import Flask, jsonify, render_template, request
 
@@ -5,10 +6,36 @@ app = Flask(__name__)
 DB_NAME = "schemesathi.db"
 
 
-def get_db_connection():
+def get_database_url():
+    return os.environ.get("DATABASE_URL")
+
+
+def get_db():
+    db_url = get_database_url()
+    if db_url:
+        import psycopg2
+
+        conn = psycopg2.connect(db_url)
+        return conn, True
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
-    return conn
+    return conn, False
+
+
+def fetch_all(sql, params=()):
+    conn, is_pg = get_db()
+    try:
+        if is_pg:
+            import psycopg2.extras
+
+            pg_sql = sql.replace("?", "%s")
+            with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute(pg_sql, params)
+                return [dict(row) for row in cur.fetchall()]
+        rows = conn.execute(sql, params).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
 
 
 @app.route("/")
@@ -18,8 +45,7 @@ def index():
 
 @app.route("/api/categories", methods=["GET"])
 def get_categories():
-    conn = get_db_connection()
-    rows = conn.execute(
+    rows = fetch_all(
         """
         SELECT category, COUNT(*) AS total
         FROM schemes
@@ -27,9 +53,8 @@ def get_categories():
         GROUP BY category
         ORDER BY category ASC
         """
-    ).fetchall()
-    conn.close()
-    return jsonify({"categories": [dict(r) for r in rows]})
+    )
+    return jsonify({"categories": rows})
 
 
 @app.route("/api/match-schemes", methods=["POST"])
@@ -48,7 +73,6 @@ def match_schemes():
     is_pwd = bool(data.get("is_pwd", False))
     strict_eligibility = bool(data.get("strict_eligibility", True))
 
-    conn = get_db_connection()
     sql = "SELECT * FROM schemes WHERE state = ?"
     params = [state]
 
@@ -61,8 +85,7 @@ def match_schemes():
         sql += f" AND category IN ({placeholders})"
         params.extend(categories)
 
-    rows = conn.execute(sql, params).fetchall()
-    conn.close()
+    rows = fetch_all(sql, tuple(params))
 
     matched = []
     for row in rows:
@@ -83,24 +106,40 @@ def match_schemes():
         if query_text:
             haystack = " ".join(
                 [
-                    row["name"] or "",
-                    row["category"] or "",
-                    row["department"] or "",
-                    row["description"] or "",
-                    row["benefits"] or "",
+                    row.get("name") or "",
+                    row.get("category") or "",
+                    row.get("department") or "",
+                    row.get("description") or "",
+                    row.get("benefits") or "",
                 ]
             ).lower()
             if query_text not in haystack:
                 continue
 
-        matched.append(dict(row))
+        matched.append(row)
 
     return jsonify({"count": len(matched), "schemes": matched})
 
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "ok"}), 200
+    db_url = get_database_url()
+    try:
+        fetch_all("SELECT 1")
+        db_ok = True
+    except Exception:
+        db_ok = False
+    status_code = 200 if db_ok else 503
+    return (
+        jsonify(
+            {
+                "status": "ok" if db_ok else "degraded",
+                "database": "postgresql" if db_url else "sqlite",
+                "db_reachable": db_ok,
+            }
+        ),
+        status_code,
+    )
 
 
 if __name__ == "__main__":
