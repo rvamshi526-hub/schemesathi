@@ -43,8 +43,7 @@ App EC2 (Docker container :5001) ────► Amazon RDS (PostgreSQL)
 
 | Jenkins Pipeline (Green) | GitHub Webhook Delivery |
 | :---: | :---: |
-| ![Jenkins Pipeline](screenshots03-jenkins-pipeline-green.png) | ![GitHub Webhook](screenshots04-github-webhook-200.png
-) |
+| ![Jenkins Pipeline](screenshots03-jenkins-pipeline-green.png) | ![GitHub Webhook](screenshots04-github-webhook-200.png) |
 
 | Amazon ECR Images | Running Docker Container |
 | :---: | :---: |
