@@ -1,6 +1,6 @@
+.env
+*.pem
+*.key
 __pycache__/
 *.pyc
-*.db
-.env
-venv/
 .venv/
