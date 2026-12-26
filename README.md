@@ -39,15 +39,16 @@ App EC2 (Docker container :5001) ────► Amazon RDS (PostgreSQL)
 ## Screenshots
 | Live Application | Health Check |
 | :---: | :---: |
-| ![Live App](screenshots01-live-app.png) | ![Health Check](screenshots/02-health-check.png) |
+| ![Live App](screenshots01-live-app.png) | ![Health Check](screenshots02-health-check.png) |
 
 | Jenkins Pipeline (Green) | GitHub Webhook Delivery |
 | :---: | :---: |
-| ![Jenkins Pipeline](screenshots/03-jenkins-pipeline-green.png) | ![GitHub Webhook](screenshots/04-github-webhook-200.png) |
+| ![Jenkins Pipeline](screenshots03-jenkins-pipeline-green.png) | ![GitHub Webhook](screenshots04-github-webhook-200.png
+) |
 
 | Amazon ECR Images | Running Docker Container |
 | :---: | :---: |
-| ![ECR Repository](screenshots/05-ecr-repository.png) | ![Docker PS](screenshots/06-docker-ps.png) |
+| ![ECR Repository](screenshots05-ecr-repository.png) | ![Docker PS](screenshots06-docker-ps.png) |
 
 ## Local / Environment Setup
 Copy `.env.example` to `.env` and populate your PostgreSQL RDS connection string and Flask secret key:
