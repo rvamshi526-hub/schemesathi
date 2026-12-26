@@ -39,7 +39,7 @@ App EC2 (Docker container :5001) ────► Amazon RDS (PostgreSQL)
 ## Screenshots
 | Live Application | Health Check |
 | :---: | :---: |
-| ![Live App](screenshots/01-live-app.png) | ![Health Check](screenshots/02-health-check.png) |
+| ![Live App](screenshots01-live-app.png) | ![Health Check](screenshots/02-health-check.png) |
 
 | Jenkins Pipeline (Green) | GitHub Webhook Delivery |
 | :---: | :---: |
